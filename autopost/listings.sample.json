@@ -1,0 +1,52 @@
+{
+  "site": {
+    "phone": "+84 900 000 000",
+    "zalo": "https://zalo.me/example",
+    "facebook": "https://www.facebook.com/danangrentalsservice",
+    "website": "https://your-domain.example"
+  },
+  "listings": [
+    {
+      "id": "l001",
+      "live": true,
+      "title": "Sunny 2BR apartment near My Khe beach",
+      "district": "Son Tra",
+      "address": "12 Vo Nguyen Giap",
+      "type": "apartment",
+      "price": 850,
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "area": 75,
+      "view": "sea",
+      "furnished": true,
+      "pets": false,
+      "description": "Bright corner unit, fully furnished, 5 minutes walk to the beach. Lift and 24h security.",
+      "contact": "+84 900 000 000",
+      "photos": [
+        "sample_photos/apt1_1.jpg",
+        "sample_photos/apt2_2.jpg",
+        "sample_photos/apt3_3.jpg"
+      ]
+    },
+    {
+      "id": "l002",
+      "live": true,
+      "title": "Studio with river view on Han River",
+      "district": "Hai Chau",
+      "address": "Bach Dang street",
+      "type": "studio",
+      "price": 450,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "area": 35,
+      "view": "river",
+      "furnished": true,
+      "pets": true,
+      "description": "Modern studio facing the Han River, ideal for one person. Pets welcome.",
+      "contact": "+84 900 000 000",
+      "photos": [
+        "sample_photos/apt2_2.jpg"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Da Nang Rentals</title>
+<meta name="claude:search" content="A rental listing site for Da Nang, Vietnam, aimed at expats. Visitors search apartments, houses and villas by district, price, bedrooms, view and features, see them on a schematic city map, and post a request for help finding a place. The owner uploads listing text and photos, and the details are extracted automatically into listings.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f5f2;--surface:#ffffff;--text:#1d1d1f;--muted:#6b6b70;--line:#e3e1dc;--accent:#0f766e;--accent-ink:#ffffff;
+  --warn:#b45309;--danger:#b91c1c;--sea:#dbeafe;--land:#f3efe6;--sea-ink:#2563a0;--radius:12px;color-scheme:light}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#15161a;--surface:#1f2025;--text:#eeeeee;--muted:#a0a0a8;--line:#33343b;--accent:#2dd4bf;--accent-ink:#0b1f1d;
+  --warn:#fbbf24;--danger:#f87171;--sea:#1e3a5f;--land:#2a2a2e;--sea-ink:#93c5fd;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#15161a;--surface:#1f2025;--text:#eeeeee;--muted:#a0a0a8;--line:#33343b;--accent:#2dd4bf;--accent-ink:#0b1f1d;
+  --warn:#fbbf24;--danger:#f87171;--sea:#1e3a5f;--land:#2a2a2e;--sea-ink:#93c5fd;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;margin-right:auto}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:none;border:1px solid transparent;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.tab.active{background:var(--accent);color:var(--accent-ink)}
+.badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--danger);color:#fff;font-size:12px;text-align:center;margin-left:4px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.notice{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:15;margin-bottom:12px;padding:12px 14px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--warn);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice.alert{border-width:2px;border-color:var(--accent)}
+.notice .msg{flex:1;min-width:200px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.danger{background:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.filters h3{margin:0 0 10px;font-size:15px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type=file]{padding:6px}
+textarea{min-height:80px;resize:vertical}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.check input{width:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.map-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px;margin-bottom:14px}
+.map-wrap svg{width:100%;height:auto;display:block;cursor:crosshair}
+.map-note{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.listing{cursor:pointer;padding:0;overflow:hidden;transition:transform .12s}
+.listing:hover{transform:translateY(-2px)}
+.thumb{height:130px;background:linear-gradient(135deg,var(--accent),var(--sea));display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:700;font-size:20px;position:relative;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb .lbl{position:relative;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.listing .body{padding:12px 14px}
+.listing h4{margin:0 0 4px;font-size:15px}
+.price{font-size:18px;font-weight:700;color:var(--accent)}
+.price small{font-size:12px;color:var(--muted);font-weight:500}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.section-title{font-size:20px;margin:0 0 4px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+.req{border-top:1px solid var(--line);padding:12px 0}
+.req:first-child{border-top:0}
+.req .meta{font-size:13px;color:var(--muted)}
+.owner-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin-top:8px}
+.photos .ph{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;width:22px;height:22px;cursor:pointer;line-height:20px;font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:10px 0}
+.gallery img{width:100%;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.summary{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+.summary .miss{color:var(--warn)}
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:var(--radius);max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:20px;position:relative}
+.modal .close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:12px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+.req-item{border-top:1px solid var(--line);padding:10px 0}
+[hidden]{display:none !important}
+@media (max-width:860px){
+  .layout,.owner-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Da Nang <span>Rentals</span></div>
+  <nav>
+    <button class="tab active" data-view="browse">Browse homes</button>
+    <button class="tab" data-view="help">Help me find a place</button>
+    <button class="tab" data-view="owner" id="ownerTab" hidden>Owner panel <span class="badge" id="unreadBadge" hidden>0</span></button>
+  </nav>
+</header>
+
+<main>
+  <div class="notice" id="notice" hidden>
+    <div class="msg" id="noticeMsg"></div>
+    <button class="btn ghost" id="noticeAction" hidden></button>
+    <button class="btn ghost" id="noticeClose">Dismiss</button>
+  </div>
+
+  <!-- BROWSE -->
+  <section id="view-browse">
+    <div class="layout">
+      <aside class="card filters">
+        <h3>Search</h3>
+        <div class="field"><label for="fDistrict">District</label>
+          <select id="fDistrict"><option value="">Any district</option></select></div>
+        <div class="field"><label for="fType">Property type</label>
+          <select id="fType">
+            <option value="">Any type</option>
+            <option value="apartment">Apartment</option>
+            <option value="studio">Studio</option>
+            <option value="house">House</option>
+            <option value="villa">Villa</option>
+            <option value="room">Room</option>
+          </select></div>
+        <div class="field"><label for="fView">View</label>
+          <select id="fView">
+            <option value="">Any view</option>
+            <option value="river">River view</option>
+            <option value="street">Street view</option>
+            <option value="none">No view</option>
+          </select></div>
+        <div class="row2">
+          <div class="field"><label for="fMin">Min price</label>
+            <input id="fMin" type="number" min="0" step="50" placeholder="USD"></div>
+          <div class="field"><label for="fMax">Max price</label>
+            <input id="fMax" type="number" min="0" step="50" placeholder="USD"></div>
+        </div>
+        <div class="field"><label for="fBeds">Bedrooms (min)</label>
+          <select id="fBeds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></div>
+        <div class="check"><input id="fFurnished" type="checkbox"><label for="fFurnished">Furnished</label></div>
+        <div class="check"><input id="fPets" type="checkbox"><label for="fPets">Pets allowed</label></div>
+        <div class="check"><input id="fSea" type="checkbox"><label for="fSea">Sea view</label></div>
+        <div class="field" style="margin-top:10px"><label for="fSort">Sort by</label>
+          <select id="fSort">
+            <option value="newest">Newest first</option>
+            <option value="priceAsc">Price: low to high</option>
+            <option value="priceDesc">Price: high to low</option>
+          </select></div>
+        <button class="btn ghost" id="fReset" style="width:100%;margin-top:6px">Reset filters</button>
+      </aside>
+
+      <div>
+        <div class="map-wrap">
+          <svg id="map" viewBox="0 0 600 440" role="img" aria-label="Schematic map of Da Nang"></svg>
+          <div class="map-note">Schematic map of Da Nang, not to scale. Each dot is a listing; tap a dot to open it.</div>
+        </div>
+        <div class="toolbar"><div id="resultCount" class="muted"></div></div>
+        <div id="results" class="grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HELP REQUEST -->
+  <section id="view-help" hidden>
+    <div class="card" style="max-width:720px;margin:0 auto">
+      <h2 class="section-title">Tell us what you are looking for</h2>
+      <p class="muted" style="margin-top:0">Share your needs and we will reach out to help you find a place in Da Nang. Your details are shared only with the owner.</p>
+      <div class="form-grid">
+        <div class="field full"><label for="rName">Full name</label><input id="rName" autocomplete="name"></div>
+        <div class="field full"><label for="rContact">Contact (WhatsApp, phone or email)</label><input id="rContact"></div>
+        <div class="field"><label for="rMin">Budget min (USD / month)</label><input id="rMin" type="number" min="0" step="50"></div>
+        <div class="field"><label for="rMax">Budget max (USD / month)</label><input id="rMax" type="number" min="0" step="50"></div>
+        <div class="field"><label for="rType">Property type</label>
+          <select id="rType"><option value="">No preference</option><option value="apartment">Apartment</option><option value="studio">Studio</option><option value="house">House</option><option value="villa">Villa</option><option value="room">Room</option></select></div>
+        <div class="field"><label for="rBeds">Bedrooms needed</label>
+          <select id="rBeds"><option value="">No preference</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></div>
+        <div class="field"><label for="rView">Preferred view</label>
+          <select id="rView"><option value="">No preference</option><option value="river">River view</option><option value="street">Street view</option><option value="none">No view</option></select></div>
+        <div class="field"><label for="rMove">Move-in date</label><input id="rMove" type="date"></div>
+        <div class="field full"><label for="rDistricts">Preferred districts (hold Ctrl or Cmd to pick several)</label>
+          <select id="rDistricts" multiple size="4"></select></div>
+        <div class="field full"><label for="rNotes">Other needs (pets, parking, near school, gym, etc.)</label><textarea id="rNotes"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" id="rSubmit">Send my request</button>
+        <span class="muted" id="rStatus"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- OWNER -->
+  <section id="view-owner" hidden>
+    <div class="owner-grid">
+      <div>
+        <!-- CMS: upload content -->
+        <div class="card" style="margin-bottom:16px">
+          <h2 class="section-title">Upload listing content</h2>
+          <p class="muted" style="margin-top:0">Paste the listing text (from a Facebook, Zalo or agent post) and/or add photos. The details are read automatically and the listing is added to the site.</p>
+          <div class="field"><label for="cText">Listing text</label>
+            <textarea id="cText" style="min-height:140px" placeholder="e.g. Cho thuê căn hộ 1PN full nội thất, view sông Hàn, 10tr/tháng, Thanh Khe..."></textarea></div>
+          <div class="field"><label for="cTextFile">Or a text file (.txt, .md)</label><input id="cTextFile" type="file" accept=".txt,.md,text/plain"></div>
+          <div class="field"><label for="cImages">Photos (optional, the first one becomes the cover)</label><input id="cImages" type="file" accept="image/*" multiple></div>
+          <div class="check"><input id="cAuto" type="checkbox" checked><label for="cAuto">Publish automatically after reading (uncheck to review in the form first)</label></div>
+          <div class="form-actions">
+            <button class="btn" id="cRun">Read content and add listing</button>
+            <span class="muted" id="cStatus"></span>
+          </div>
+          <div id="cSummary"></div>
+        </div>
+
+        <!-- Listing form -->
+        <div class="card">
+          <h2 class="section-title" id="formTitle">Add a listing</h2>
+          <div class="form-grid">
+            <div class="field full"><label for="pTitle">Title</label><input id="pTitle" placeholder="e.g. Sunny 2BR near My Khe beach"></div>
+            <div class="field"><label for="pType">Type</label>
+              <select id="pType"><option value="apartment">Apartment</option><option value="studio">Studio</option><option value="house">House</option><option value="villa">Villa</option><option value="room">Room</option></select></div>
+            <div class="field"><label for="pDistrict">District</label><select id="pDistrict"></select></div>
+            <div class="field full"><label for="pAddress">Street address</label><input id="pAddress" placeholder="e.g. 12 Vo Nguyen Giap"></div>
+            <div class="field"><label for="pLat">Latitude</label><input id="pLat" type="number" step="0.0001"></div>
+            <div class="field"><label for="pLng">Longitude</label><input id="pLng" type="number" step="0.0001"></div>
+            <div class="hint full">Tap the map on the right to place the pin, or paste coordinates from Google Maps. Without a pin, the district centre is used.</div>
+            <div class="field"><label for="pPrice">Rent (USD / month)</label><input id="pPrice" type="number" min="0" step="10"></div>
+            <div class="field"><label for="pView">View</label>
+              <select id="pView"><option value="none">No view</option><option value="river">River view</option><option value="street">Street view</option></select></div>
+            <div class="field"><label for="pBeds">Bedrooms</label><input id="pBeds" type="number" min="0"></div>
+            <div class="field"><label for="pBaths">Bathrooms</label><input id="pBaths" type="number" min="0"></div>
+            <div class="field"><label for="pArea">Area (m²)</label><input id="pArea" type="number" min="0"></div>
+            <div class="field"><label for="pContact">Contact shown to visitors</label><input id="pContact" placeholder="WhatsApp / phone / email"></div>
+            <div class="field full"><label for="pDesc">Description</label><textarea id="pDesc"></textarea></div>
+            <div class="full">
+              <div class="check"><input id="pFurnished" type="checkbox"><label for="pFurnished">Furnished</label></div>
+              <div class="check"><input id="pPets" type="checkbox"><label for="pPets">Pets allowed</label></div>
+              <div class="check"><input id="pSea" type="checkbox"><label for="pSea">Sea view</label></div>
+            </div>
+            <div class="field full"><label for="pPhotoInput">Add photos</label><input id="pPhotoInput" type="file" accept="image/*" multiple>
+              <div class="photos" id="pPhotos"></div></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" id="pSave">Save listing</button>
+            <button class="btn ghost" id="pCancel" hidden>Cancel edit</button>
+            <span class="muted" id="pStatus"></span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="map-wrap">
+          <svg id="ownerMap" viewBox="0 0 600 440" role="img" aria-label="Map to place listing pins"></svg>
+          <div class="map-note">Tap to set the pin for the listing you are editing.</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <h3 style="margin:0 0 8px">Help requests <span class="muted" id="reqCount"></span></h3>
+          <div id="requests"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px">Your listings</h3>
+          <div id="ownList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-back" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="close" id="mClose" aria-label="Close">&times;</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script type="module">
+/* ---------- constants ---------- */
+const DISTRICTS = [
+  { name: "Hai Chau", lat: 16.0678, lng: 108.2208 },
+  { name: "Son Tra", lat: 16.1020, lng: 108.2600 },
+  { name: "Ngu Hanh Son", lat: 16.0000, lng: 108.2600 },
+  { name: "Thanh Khe", lat: 16.0600, lng: 108.1880 },
+  { name: "Cam Le", lat: 16.0250, lng: 108.1900 },
+  { name: "Lien Chieu", lat: 16.0900, lng: 108.1400 }
+];
+const TYPE_LABEL = { apartment: "Apartment", studio: "Studio", house: "House", villa: "Villa", room: "Room" };
+const VIEW_LABEL = { river: "River view", street: "Street view", none: "No view" };
+const LAT_MIN = 15.985, LAT_MAX = 16.15, LNG_MIN = 108.12, LNG_MAX = 108.29, W = 600, H = 440;
+const SEEN_KEY = "danang-rentals-seen-requests";
+const RULES = [
+  { path: "", read: "view", write: "admin" },
+  { path: "requests", read: "admin", write: "self" },
+  { path: "requests/{self}", read: "view", write: "interact" }
+];
+const EXTRACT_PROMPT = `You read rental listing content for apartments and houses in Da Nang, Vietnam. The content may be in English or Vietnamese, and photos may be attached. Extract the property details and reply with ONLY a JSON object, no preface and no code fences, with exactly these keys:
+{
+ "title": short English title (string),
+ "type": "apartment" | "studio" | "house" | "villa" | "room" | null,
+ "district": one of "Hai Chau","Son Tra","Ngu Hanh Son","Thanh Khe","Cam Le","Lien Chieu" or null (Vietnamese names: Hải Châu, Sơn Trà, Ngũ Hành Sơn, Thanh Khê, Cẩm Lệ, Liên Chiểu),
+ "address": street address string or null,
+ "price_usd": monthly rent in USD as a number or null. Vietnamese dong: "10tr" or "10 triệu" means 10,000,000 VND; convert at 26000 VND per USD. If the price is per day, per week or per year, convert to a monthly USD figure.
+ "bedrooms": integer or null. "1PN", "1 phòng ngủ", "1 bd", "1 br", "1 bedroom", "1BR" all mean 1. A studio has 0 bedrooms unless a count is stated.
+ "bathrooms": integer or null ("2WC", "2 WC", "2 toilet", "2 bath" mean 2),
+ "area_m2": number or null,
+ "furnished": true | false | null,
+ "pets_allowed": true | false | null,
+ "view": "river" if the listing mentions a river view (view sông, view sông Hàn, river view, facing the Han River), "street" if it mentions a street view (view đường, street view), "none" if it states there is no view or it is an interior/no-view unit, or null if not mentioned,
+ "sea_view": true | false | null (ocean, beach or sea view, e.g. view biển),
+ "contact": phone, Zalo, WhatsApp or email if written, else null,
+ "description": a 1 to 3 sentence English summary of the key features,
+ "missing": array of key names you could not determine from the content (use the same names as above)
+}
+Only use facts stated in the content or visible in the photos. Do not guess.`;
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const num = v => (v === "" || v == null || isNaN(Number(v))) ? null : Number(v);
+const fmtUSD = n => "$" + Number(n).toLocaleString("en-US");
+const proj = (lat, lng) => ({ x: (lng - LNG_MIN) / (LNG_MAX - LNG_MIN) * W, y: (LAT_MAX - lat) / (LAT_MAX - LAT_MIN) * H });
+const unproj = (x, y) => ({ lng: LNG_MIN + x / W * (LNG_MAX - LNG_MIN), lat: LAT_MAX - y / H * (LAT_MAX - LAT_MIN) });
+const safeLink = u => /^https:\/\//i.test(String(u || "")) ? esc(u) : null;
+const safeImg = u => /^(https:\/\/|\/_blob\/)/.test(String(u || "")) ? esc(u) : null;
+const districtCenter = name => DISTRICTS.find(d => d.name === name);
+
+/* ---------- state ---------- */
+let db = null, user = null, myId = null, isOwner = false, assets = null, sampler = null;
+let properties = [];
+let requests = [];
+let editingId = null;
+let pickedCoords = null;
+let formPhotos = [];
+let requestsReady = false;
+let seen = new Set();
+try { seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); } catch (e) {}
+
+/* ---------- notices ---------- */
+function notice(msg, { alert = false, action = null } = {}) {
+  $("noticeMsg").textContent = msg;
+  $("notice").classList.toggle("alert", alert);
+  $("notice").hidden = false;
+  const btn = $("noticeAction");
+  if (action) { btn.hidden = false; btn.textContent = action.label; btn.onclick = () => { action.run(); $("notice").hidden = true; }; }
+  else btn.hidden = true;
+}
+$("noticeClose").onclick = () => $("notice").hidden = true;
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.frequency.value = 880;
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+    o.start(); o.stop(ctx.currentTime + 0.6);
+  } catch (e) {}
+}
+
+/* ---------- navigation ---------- */
+function showView(name) {
+  ["browse", "help", "owner"].forEach(v => $("view-" + v).hidden = v !== name);
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  if (name === "owner") { markAllSeen(); renderRequests(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+
+/* ---------- filters ---------- */
+function fillDistrictSelects() {
+  const opts = DISTRICTS.map(d => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join("");
+  $("fDistrict").insertAdjacentHTML("beforeend", opts);
+  $("pDistrict").innerHTML = opts;
+  $("rDistricts").innerHTML = opts;
+}
+function readFilters() {
+  return {
+    district: $("fDistrict").value, type: $("fType").value, view: $("fView").value,
+    min: num($("fMin").value), max: num($("fMax").value), beds: num($("fBeds").value),
+    furnished: $("fFurnished").checked, pets: $("fPets").checked, sea: $("fSea").checked,
+    sort: $("fSort").value
+  };
+}
+function matches(p, f) {
+  if (f.district && p.district !== f.district) return false;
+  if (f.type && p.type !== f.type) return false;
+  if (f.view && p.view !== f.view) return false;
+  if (f.min != null && Number(p.price) < f.min) return false;
+  if (f.max != null && Number(p.price) > f.max) return false;
+  if (f.beds != null && Number(p.bedrooms) < f.beds) return false;
+  if (f.furnished && !p.furnished) return false;
+  if (f.pets && !p.pets) return false;
+  if (f.sea && !p.seaView) return false;
+  return true;
+}
+function visibleListings() {
+  const f = readFilters();
+  const sorters = {
+    newest: (a, b) => (b.createdAt || 0) - (a.createdAt || 0),
+    priceAsc: (a, b) => Number(a.price) - Number(b.price),
+    priceDesc: (a, b) => Number(b.price) - Number(a.price)
+  };
+  return properties.filter(p => matches(p, f)).sort(sorters[f.sort] || sorters.newest);
+}
+["fDistrict", "fType", "fView", "fMin", "fMax", "fBeds", "fFurnished", "fPets", "fSea", "fSort"]
+  .forEach(id => $(id).addEventListener("input", renderBrowse));
+$("fReset").onclick = () => {
+  ["fDistrict", "fType", "fView", "fMin", "fMax", "fBeds"].forEach(id => $(id).value = "");
+  $("fSort").value = "newest";
+  ["fFurnished", "fPets", "fSea"].forEach(id => $(id).checked = false);
+  renderBrowse();
+};
+
+/* ---------- map ---------- */
+function mapBase() {
+  const coast = [[16.15,108.265],[16.135,108.262],[16.12,108.268],[16.105,108.2725],[16.09,108.262],[16.078,108.252],
+    [16.065,108.248],[16.05,108.2505],[16.03,108.258],[16.015,108.262],[15.998,108.2655],[15.985,108.2665]];
+  const landPts = coast.map(([la, ln]) => proj(la, ln)).concat([proj(15.985, LNG_MIN), proj(16.15, LNG_MIN)]);
+  const landPath = landPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const river = [[16.0,108.19],[16.03,108.205],[16.05,108.218],[16.0611,108.2272],[16.066,108.238],[16.0725,108.2465]]
+    .map(([la, ln]) => proj(la, ln)).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const label = (la, ln, t, cls = "dist") => { const p = proj(la, ln); return `<text class="${cls}" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}">${esc(t)}</text>`; };
+  const air = proj(16.0439, 108.1994), mm = proj(16.0120, 108.2635);
+  return `
+    <rect x="0" y="0" width="${W}" height="${H}" fill="var(--sea)"/>
+    <polygon points="${landPath}" fill="var(--land)" stroke="var(--line)"/>
+    <polyline points="${river}" fill="none" stroke="var(--sea-ink)" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+    <rect x="${air.x - 9}" y="${air.y - 4}" width="18" height="8" rx="2" fill="var(--muted)"/>
+    ${label(16.0439, 108.1994, "Airport", "poi")}
+    <circle cx="${mm.x}" cy="${mm.y}" r="3" fill="var(--muted)"/>
+    ${label(16.0120, 108.2635, "Marble Mountains", "poi")}
+    ${label(16.0600, 108.2475, "My Khe Beach", "poi")}
+    ${label(16.0600, 108.2400, "Han River", "river")}
+    ${DISTRICTS.map(d => label(d.lat, d.lng, d.name)).join("")}
+    ${label(16.135, 108.245, "East Sea", "sea")}`;
+}
+const MAP_CSS = `<style>
+  .dist{font-size:13px;font-weight:700;fill:var(--text);text-anchor:middle}
+  .poi{font-size:10px;fill:var(--muted);text-anchor:middle}
+  .river{font-size:10px;fill:var(--sea-ink);font-style:italic}
+  .sea{font-size:11px;fill:var(--sea-ink);font-style:italic;text-anchor:middle}
+  .pin{cursor:pointer}
+  .pin circle{stroke:#fff;stroke-width:2}
+</style>`;
+
+function renderBrowseMap(list) {
+  const pins = list.filter(p => num(p.lat) != null && num(p.lng) != null).map(p => {
+    const { x, y } = proj(Number(p.lat), Number(p.lng));
+    return `<g class="pin" data-id="${esc(p.id)}" tabindex="0"><title>${esc(p.title)} - ${fmtUSD(p.price)}/mo</title>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="var(--accent)"/></g>`;
+  }).join("");
+  $("map").innerHTML = MAP_CSS + mapBase() + pins;
+}
+$("map").addEventListener("click", e => {
+  const pin = e.target.closest("[data-id]");
+  if (pin) openDetail(pin.dataset.id);
+});
+
+function renderOwnerMap() {
+  const others = properties.filter(p => p.id !== editingId && num(p.lat) != null).map(p => {
+    const { x, y } = proj(Number(p.lat), Number(p.lng));
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="var(--muted)"><title>${esc(p.title)}</title></circle>`;
+  }).join("");
+  const cur = pickedCoords ? (() => { const { x, y } = proj(pickedCoords.lat, pickedCoords.lng);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="var(--danger)" stroke="#fff" stroke-width="2"/>`; })() : "";
+  $("ownerMap").innerHTML = MAP_CSS + mapBase() + others + cur;
+}
+$("ownerMap").addEventListener("click", e => {
+  const rect = $("ownerMap").getBoundingClientRect();
+  const c = unproj((e.clientX - rect.left) / rect.width * W, (e.clientY - rect.top) / rect.height * H);
+  pickedCoords = { lat: Number(c.lat.toFixed(5)), lng: Number(c.lng.toFixed(5)) };
+  $("pLat").value = pickedCoords.lat; $("pLng").value = pickedCoords.lng;
+  renderOwnerMap();
+});
+["pLat", "pLng"].forEach(id => $(id).addEventListener("input", () => {
+  const la = num($("pLat").value), ln = num($("pLng").value);
+  pickedCoords = (la != null && ln != null) ? { lat: la, lng: ln } : null;
+  renderOwnerMap();
+}));
+
+/* ---------- browse ---------- */
+function renderBrowse() {
+  const list = visibleListings();
+  renderBrowseMap(list);
+  $("resultCount").textContent = `${list.length} listing${list.length === 1 ? "" : "s"} found`;
+  if (!properties.length) {
+    $("results").innerHTML = `<div class="empty card" style="grid-column:1/-1">No listings yet. Check back soon, or tap <strong>Help me find a place</strong> and we will search for you.</div>`;
+    return;
+  }
+  if (!list.length) {
+    $("results").innerHTML = `<div class="empty card" style="grid-column:1/-1">No listings match these filters. Try widening your budget, view or district, or tap <strong>Help me find a place</strong>.</div>`;
+    return;
+  }
+  $("results").innerHTML = list.map(p => {
+    const cover = safeImg((p.photos || [])[0]);
+    return `
+    <div class="card listing" data-id="${esc(p.id)}" tabindex="0">
+      <div class="thumb">${cover ? `<img src="${cover}" alt="">` : ""}<span class="lbl">${esc(TYPE_LABEL[p.type] || "Home")}</span></div>
+      <div class="body">
+        <h4>${esc(p.title)}</h4>
+        <div class="muted" style="font-size:13px">${esc(p.district)}${p.address ? " · " + esc(p.address) : ""}</div>
+        <div class="price" style="margin-top:6px">${fmtUSD(p.price)} <small>/ month</small></div>
+        <div class="muted" style="font-size:13px">${esc(p.bedrooms ?? "-")} bd · ${esc(p.bathrooms ?? "-")} ba${p.area ? " · " + esc(p.area) + " m²" : ""}</div>
+        <div class="tags">
+          ${p.view ? `<span class="tag">${esc(VIEW_LABEL[p.view] || p.view)}</span>` : ""}
+          ${p.furnished ? '<span class="tag">Furnished</span>' : ""}
+          ${p.pets ? '<span class="tag">Pets OK</span>' : ""}
+          ${p.seaView ? '<span class="tag">Sea view</span>' : ""}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+$("results").addEventListener("click", e => {
+  const card = e.target.closest("[data-id]");
+  if (card) openDetail(card.dataset.id);
+});
+
+/* ---------- detail modal ---------- */
+function openDetail(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  const contactHref = safeLink(p.contact);
+  const contact = contactHref ? `<a href="${contactHref}" target="_blank" rel="noopener">${esc(p.contact)}</a>` : esc(p.contact || "Ask via the form on this site");
+  const map = (num(p.lat) != null && num(p.lng) != null)
+    ? `<a href="https://www.google.com/maps?q=${esc(p.lat)},${esc(p.lng)}" target="_blank" rel="noopener">Open in Google Maps</a>` : "";
+  const gallery = (p.photos || []).map(u => safeImg(u)).filter(Boolean).map(u => `<img src="${u}" alt="">`).join("");
+  $("mBody").innerHTML = `
+    <h2 id="mTitle" style="margin:0 28px 4px 0">${esc(p.title)}</h2>
+    <div class="muted">${esc(p.district)}${p.address ? " · " + esc(p.address) : ""}</div>
+    <div class="price" style="margin:10px 0">${fmtUSD(p.price)} <small>/ month</small></div>
+    ${gallery ? `<div class="gallery">${gallery}</div>` : ""}
+    <div class="kv">
+      <div>Type</div><div>${esc(TYPE_LABEL[p.type] || "-")}</div>
+      <div>Bedrooms</div><div>${esc(p.bedrooms ?? "-")}</div>
+      <div>Bathrooms</div><div>${esc(p.bathrooms ?? "-")}</div>
+      <div>Area</div><div>${p.area ? esc(p.area) + " m²" : "-"}</div>
+      <div>View</div><div>${esc(VIEW_LABEL[p.view] || "-")}</div>
+      <div>Furnished</div><div>${p.furnished ? "Yes" : "No"}</div>
+      <div>Pets</div><div>${p.pets ? "Allowed" : "Not allowed"}</div>
+      <div>Sea view</div><div>${p.seaView ? "Yes" : "No"}</div>
+    </div>
+    <p style="white-space:pre-wrap">${esc(p.description || "")}</p>
+    <p><strong>Contact:</strong> ${contact}</p>
+    <p>${map}</p>
+    <p class="muted" style="font-size:12px">Listing details are provided by the owner. Verify the property in person before paying any deposit.</p>`;
+  $("modal").hidden = false;
+}
+$("mClose").onclick = () => $("modal").hidden = true;
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").hidden = true; });
+
+/* ---------- client request ---------- */
+$("rSubmit").onclick = async () => {
+  if (!db || !myId) { $("rStatus").textContent = "Please sign in to send a request."; return; }
+  const name = $("rName").value.trim(), contact = $("rContact").value.trim();
+  if (!name || !contact) { $("rStatus").textContent = "Name and contact are required."; return; }
+  const districts = Array.from($("rDistricts").selectedOptions).map(o => o.value);
+  const data = {
+    name: name.slice(0, 120), contact: contact.slice(0, 200),
+    budgetMin: num($("rMin").value), budgetMax: num($("rMax").value),
+    type: $("rType").value, bedrooms: num($("rBeds").value), view: $("rView").value, moveIn: $("rMove").value,
+    districts, notes: $("rNotes").value.trim().slice(0, 2000), submittedAt: Date.now(), status: "new"
+  };
+  $("rSubmit").disabled = true;
+  $("rStatus").textContent = "Sending...";
+  try {
+    await db.collection("requests").doc(myId).set(data);
+    $("rStatus").textContent = "Thank you! Your request was sent. We will contact you soon.";
+    ["rName", "rContact", "rMin", "rMax", "rMove", "rNotes"].forEach(id => $(id).value = "");
+    ["rType", "rBeds", "rView"].forEach(id => $(id).value = "");
+    $("rDistricts").selectedIndex = -1;
+  } catch (e) {
+    $("rStatus").textContent = "Could not send right now. Please try again.";
+  } finally {
+    $("rSubmit").disabled = false;
+  }
+};
+
+/* ---------- owner: photos ---------- */
+function renderFormPhotos() {
+  $("pPhotos").innerHTML = formPhotos.map((u, i) => {
+    const src = safeImg(u);
+    return src ? `<div class="ph"><img src="${src}" alt=""><button class="x" data-rm="${i}" aria-label="Remove photo">×</button></div>` : "";
+  }).join("");
+}
+$("pPhotos").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]");
+  if (b) { formPhotos.splice(Number(b.dataset.rm), 1); renderFormPhotos(); }
+});
+async function uploadPhotos(files) {
+  if (!assets) throw new Error("Photo upload is not available here.");
+  const urls = [];
+  for (const f of files) {
+    const r = await assets.upload(f);
+    if (r?.url) urls.push(r.url);
+  }
+  return urls;
+}
+$("pPhotoInput").addEventListener("change", async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  if (!files.length) return;
+  $("pStatus").textContent = "Uploading photos...";
+  try {
+    formPhotos.push(...await uploadPhotos(files));
+    renderFormPhotos();
+    $("pStatus").textContent = "Photos added. Save the listing to keep them.";
+  } catch (err) {
+    $("pStatus").textContent = err.message || "Photo upload failed.";
+  }
+});
+
+/* ---------- owner: listing form ---------- */
+function resetForm() {
+  editingId = null; pickedCoords = null; formPhotos = [];
+  ["pTitle", "pAddress", "pLat", "pLng", "pPrice", "pArea", "pBeds", "pBaths", "pDesc", "pContact"].forEach(id => $(id).value = "");
+  ["pFurnished", "pPets", "pSea"].forEach(id => $(id).checked = false);
+  $("pType").value = "apartment"; $("pDistrict").value = "Hai Chau"; $("pView").value = "none";
+  $("formTitle").textContent = "Add a listing";
+  $("pCancel").hidden = true; $("pStatus").textContent = "";
+  renderFormPhotos(); renderOwnerMap();
+}
+$("pCancel").onclick = resetForm;
+
+function fillForm(p) {
+  editingId = p.id;
+  $("pTitle").value = p.title || ""; $("pType").value = p.type || "apartment";
+  $("pDistrict").value = p.district || "Hai Chau"; $("pAddress").value = p.address || "";
+  $("pLat").value = p.lat ?? ""; $("pLng").value = p.lng ?? "";
+  pickedCoords = (num(p.lat) != null && num(p.lng) != null) ? { lat: Number(p.lat), lng: Number(p.lng) } : null;
+  $("pPrice").value = p.price ?? ""; $("pArea").value = p.area ?? "";
+  $("pBeds").value = p.bedrooms ?? ""; $("pBaths").value = p.bathrooms ?? "";
+  $("pDesc").value = p.description || ""; $("pContact").value = p.contact || "";
+  $("pView").value = p.view || "none";
+  $("pFurnished").checked = !!p.furnished; $("pPets").checked = !!p.pets; $("pSea").checked = !!p.seaView;
+  formPhotos = [...(p.photos || [])];
+  $("formTitle").textContent = "Edit listing";
+  $("pCancel").hidden = false; $("pStatus").textContent = "";
+  renderFormPhotos(); renderOwnerMap();
+  $("pTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function formData() {
+  const title = $("pTitle").value.trim(), price = num($("pPrice").value);
+  const la = num($("pLat").value), ln = num($("pLng").value);
+  const district = $("pDistrict").value;
+  const center = districtCenter(district);
+  return {
+    title: title.slice(0, 160), type: $("pType").value, district,
+    address: $("pAddress").value.trim().slice(0, 200),
+    lat: la ?? center?.lat ?? null, lng: ln ?? center?.lng ?? null,
+    pinApprox: la == null && !!center,
+    price, view: $("pView").value,
+    area: num($("pArea").value), bedrooms: num($("pBeds").value), bathrooms: num($("pBaths").value),
+    description: $("pDesc").value.trim().slice(0, 4000), contact: $("pContact").value.trim().slice(0, 200),
+    furnished: $("pFurnished").checked, pets: $("pPets").checked, seaView: $("pSea").checked,
+    photos: formPhotos.slice(0, 30)
+  };
+}
+
+async function saveListing(data, existingId) {
+  if (existingId) {
+    await db.collection("properties").doc(existingId).update({ ...data, updatedAt: Date.now() });
+    return existingId;
+  }
+  data.createdAt = Date.now();
+  const ref = await db.collection("properties").add(data);
+  return ref.id;
+}
+
+$("pSave").onclick = async () => {
+  if (!db) return;
+  const data = formData();
+  if (!data.title || data.price == null) { $("pStatus").textContent = "Title and rent are required."; return; }
+  $("pSave").disabled = true;
+  try {
+    const wasEditing = editingId;
+    await saveListing(data, wasEditing);
+    resetForm();
+    $("pStatus").textContent = wasEditing ? "Listing updated." : "Listing published.";
+  } catch (e) {
+    $("pStatus").textContent = "Could not save. Please try again.";
+  } finally {
+    $("pSave").disabled = false;
+  }
+};
+
+/* ---------- owner: content upload and extraction ---------- */
+async function readTextFile() {
+  const f = $("cTextFile").files?.[0];
+  return f ? (await f.text()).slice(0, 60000) : "";
+}
+function cleanNum(v) { return (typeof v === "number" && isFinite(v)) ? v : null; }
+function cleanBool(v) { return typeof v === "boolean" ? v : null; }
+function cleanEnum(v, allowed) { return allowed.includes(v) ? v : null; }
+
+function normalizeExtraction(x) {
+  const district = DISTRICTS.some(d => d.name === x.district) ? x.district : "";
+  const center = districtCenter(district);
+  const type = cleanEnum(x.type, Object.keys(TYPE_LABEL)) || "apartment";
+  const view = cleanEnum(x.view, ["river", "street", "none"]) || "none";
+  return {
+    title: String(x.title || "").slice(0, 160),
+    type, district: district || "Hai Chau", districtDetected: !!district,
+    address: String(x.address || "").slice(0, 200),
+    price: cleanNum(x.price_usd),
+    bedrooms: cleanNum(x.bedrooms), bathrooms: cleanNum(x.bathrooms), area: cleanNum(x.area_m2),
+    furnished: cleanBool(x.furnished) ?? false, pets: cleanBool(x.pets_allowed) ?? false,
+    view, seaView: cleanBool(x.sea_view) ?? false,
+    contact: String(x.contact || "").slice(0, 200),
+    description: String(x.description || "").slice(0, 4000),
+    missing: Array.isArray(x.missing) ? x.missing.map(String).slice(0, 20) : [],
+    lat: center?.lat ?? null, lng: center?.lng ?? null, pinApprox: true
+  };
+}
+
+const LABELS = { title: "Title", type: "Type", district: "District", price: "Rent", bedrooms: "Bedrooms", bathrooms: "Bathrooms",
+  area: "Area", view: "View", furnished: "Furnished", pets: "Pets", contact: "Contact", address: "Address" };
+
+function renderSummary(d, published, photoCount) {
+  const missing = [];
+  if (d.price == null) missing.push("Rent");
+  if (d.bedrooms == null) missing.push("Bedrooms");
+  if (!d.districtDetected) missing.push("District");
+  if (!d.address) missing.push("Address");
+  if (!d.contact) missing.push("Contact");
+  const found = [
+    `<strong>${esc(d.title || "Untitled")}</strong>`,
+    `${esc(TYPE_LABEL[d.type])} in ${esc(d.district)}${d.districtDetected ? "" : " (guessed)"}`,
+    d.price != null ? `${fmtUSD(d.price)} / month` : null,
+    d.bedrooms != null ? `${d.bedrooms} bedroom${d.bedrooms === 1 ? "" : "s"}` : null,
+    d.bathrooms != null ? `${d.bathrooms} bathroom${d.bathrooms === 1 ? "" : "s"}` : null,
+    d.area != null ? `${d.area} m²` : null,
+    `${VIEW_LABEL[d.view]}`,
+    d.furnished ? "Furnished" : null,
+    d.pets ? "Pets allowed" : null,
+    d.seaView ? "Sea view" : null,
+    photoCount ? `${photoCount} photo${photoCount === 1 ? "" : "s"}` : null
+  ].filter(Boolean);
+  $("cSummary").innerHTML = `<div class="summary">
+    <div>${published ? "Listing published. Detected:" : "Detected (review in the form below):"} ${found.join(" · ")}</div>
+    ${missing.length ? `<div class="miss" style="margin-top:6px">Could not find: ${esc(missing.join(", "))}. Add these in the form if needed.</div>` : ""}
+    ${!d.pinApprox ? "" : `<div class="muted" style="margin-top:6px">Pin placed at the district centre. Tap the map to set the exact spot.</div>`}
+  </div>`;
+}
+
+$("cRun").onclick = async () => {
+  if (!db) { $("cStatus").textContent = "Sign in to upload content."; return; }
+  if (!sampler) { $("cStatus").textContent = "Content reading is not available in this view."; return; }
+  const pasted = $("cText").value.trim();
+  const fileText = await readTextFile();
+  const text = [pasted, fileText].filter(Boolean).join("\n\n---\n\n");
+  const imageFiles = Array.from($("cImages").files || []);
+  if (!text && !imageFiles.length) { $("cStatus").textContent = "Paste text, add a text file, or add photos first."; return; }
+
+  $("cRun").disabled = true;
+  $("cSummary").innerHTML = "";
+  try {
+    $("cStatus").textContent = "Reading the content...";
+    const limits = await sampler.limits().catch(() => null);
+    const useImages = imageFiles.length && limits?.images;
+    const input = EXTRACT_PROMPT + "\n\nLISTING CONTENT:\n" + (text || "(no text; use the photos)");
+    const opts = { modelTier: "default" };
+    if (useImages) opts.images = imageFiles.slice(0, limits.images.maxCount || 6);
+    const raw = await sampler.json(input, opts);
+    const d = normalizeExtraction(raw && typeof raw === "object" ? raw : {});
+    if (!d.title) d.title = (text.split("\n").find(l => l.trim()) || "New listing").trim().slice(0, 120);
+
+    $("cStatus").textContent = imageFiles.length ? "Uploading photos..." : "";
+    d.photos = imageFiles.length ? await uploadPhotos(imageFiles) : [];
+
+    const publish = $("cAuto").checked;
+    const data = {
+      title: d.title, type: d.type, district: d.district, address: d.address,
+      lat: d.lat, lng: d.lng, pinApprox: true,
+      price: d.price ?? 0, view: d.view, area: d.area, bedrooms: d.bedrooms, bathrooms: d.bathrooms,
+      description: d.description, contact: d.contact,
+      furnished: d.furnished, pets: d.pets, seaView: d.seaView, photos: d.photos
+    };
+    if (publish) {
+      const id = await saveListing(data, null);
+      renderSummary({ ...d, price: d.price }, true, d.photos.length);
+      $("cStatus").textContent = "Listing is live on the site.";
+      $("cText").value = ""; $("cTextFile").value = ""; $("cImages").value = "";
+      if (!d.districtDetected) notice("District was not clear, so the listing was placed in Hai Chau. Open it in the form to correct it.");
+      void id;
+    } else {
+      fillForm({ id: null, ...data });
+      editingId = null;
+      $("formTitle").textContent = "Review extracted listing";
+      renderSummary(d, false, d.photos.length);
+      $("cStatus").textContent = "Review the form below and save.";
+    }
+  } catch (err) {
+    const msg = err?.code === "invalid_json" ? "The content could not be read. Try adding more detail." :
+      err?.code === "rate_limited" ? "Too many requests right now. Please wait a moment and try again." :
+      (err?.message || "Reading failed. Please try again.");
+    $("cStatus").textContent = msg;
+  } finally {
+    $("cRun").disabled = false;
+  }
+};
+
+/* ---------- owner: listings ---------- */
+let pendingDelete = null;
+function renderOwnList() {
+  if (!properties.length) { $("ownList").innerHTML = `<div class="muted">No listings yet. Upload content above or add one in the form.</div>`; return; }
+  $("ownList").innerHTML = [...properties].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(p => `
+    <div class="req-item">
+      <strong>${esc(p.title)}</strong>
+      <div class="muted" style="font-size:13px">${esc(p.district)} · ${fmtUSD(p.price)}/mo · ${esc(p.bedrooms ?? "-")} bd · ${esc(VIEW_LABEL[p.view] || "no view set")}${(p.photos || []).length ? " · " + p.photos.length + " photos" : ""}${p.pinApprox ? " · <span style='color:var(--warn)'>approx. pin</span>" : ""}</div>
+      <div class="form-actions" style="margin-top:6px">
+        <button class="btn ghost" data-edit="${esc(p.id)}">Edit</button>
+        <button class="btn danger" data-del="${esc(p.id)}">${pendingDelete === p.id ? "Confirm delete" : "Delete"}</button>
+      </div>
+    </div>`).join("");
+}
+$("ownList").addEventListener("click", async e => {
+  const edit = e.target.closest("[data-edit]");
+  const del = e.target.closest("[data-del]");
+  if (edit) { const p = properties.find(x => x.id === edit.dataset.edit); if (p) fillForm(p); return; }
+  if (del) {
+    const id = del.dataset.del;
+    if (pendingDelete !== id) { pendingDelete = id; renderOwnList(); return; }
+    pendingDelete = null;
+    try { await db.collection("properties").doc(id).delete(); if (editingId === id) resetForm(); }
+    catch (err) { notice("Could not delete that listing."); }
+  }
+});
+
+/* ---------- owner: requests and alerts ---------- */
+function unreadCount() { return requests.filter(r => !seen.has(r.id)).length; }
+function markAllSeen() {
+  requests.forEach(r => seen.add(r.id));
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) {}
+  updateBadge();
+}
+function updateBadge() {
+  const n = unreadCount();
+  $("unreadBadge").textContent = n;
+  $("unreadBadge").hidden = n === 0;
+  document.title = n ? `(${n}) Da Nang Rentals` : "Da Nang Rentals";
+}
+function renderRequests() {
+  const sorted = [...requests].sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+  $("reqCount").textContent = sorted.length ? `(${sorted.length})` : "";
+  if (!sorted.length) { $("requests").innerHTML = `<div class="muted">No help requests yet.</div>`; return; }
+  $("requests").innerHTML = sorted.map(r => {
+    const budget = (r.budgetMin || r.budgetMax) ? `${r.budgetMin ? fmtUSD(r.budgetMin) : "?"} – ${r.budgetMax ? fmtUSD(r.budgetMax) : "?"} / mo` : "Budget not given";
+    const when = r.submittedAt ? new Date(r.submittedAt).toLocaleString() : "";
+    const isNew = !seen.has(r.id);
+    const link = safeLink(r.contact);
+    return `<div class="req">
+      <strong>${esc(r.name)}</strong> ${isNew ? '<span class="badge">New</span>' : ""}
+      <div class="meta">${esc(when)}</div>
+      <div>Contact: ${link ? `<a href="${link}" target="_blank" rel="noopener">${esc(r.contact)}</a>` : esc(r.contact)}</div>
+      <div>Budget: ${esc(budget)}${r.type ? " · " + esc(TYPE_LABEL[r.type] || r.type) : ""}${r.bedrooms ? " · " + esc(r.bedrooms) + "+ bd" : ""}${r.view ? " · " + esc(VIEW_LABEL[r.view] || r.view) : ""}</div>
+      ${r.districts?.length ? `<div>Districts: ${esc(r.districts.join(", "))}</div>` : ""}
+      ${r.moveIn ? `<div>Move in: ${esc(r.moveIn)}</div>` : ""}
+      ${r.notes ? `<div class="muted" style="white-space:pre-wrap">${esc(r.notes)}</div>` : ""}
+    </div>`;
+  }).join("");
+  updateBadge();
+}
+function announce(r) {
+  beep();
+  notice(`New help request from ${r.name}. Budget ${r.budgetMax ? "up to " + fmtUSD(r.budgetMax) : "not stated"}. Contact: ${r.contact}`,
+    { alert: true, action: { label: "View requests", run: () => showView("owner") } });
+  document.title = `(${unreadCount()}) Da Nang Rentals`;
+}
+
+/* ---------- live data ---------- */
+async function start() {
+  db = await claude.use("db");
+  user = await claude.use("user");
+  assets = await claude.use("assets");
+  sampler = await claude.use("sample");
+  if (user) {
+    isOwner = (await user.isOwner()) ?? false;
+    myId = (await user.id()) ?? null;
+  }
+  fillDistrictSelects();
+  resetForm();
+
+  if (!db) {
+    $("results").innerHTML = `<div class="empty card" style="grid-column:1/-1">Sign in to see listings and send a request.</div>`;
+    return;
+  }
+
+  db.collection("properties").onSnapshot(snap => {
+    properties = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderBrowse(); renderOwnList(); renderOwnerMap();
+  }, () => notice("Could not load listings. Please refresh the page."));
+
+  if (isOwner) {
+    $("ownerTab").hidden = false;
+    if (!sampler) $("cRun").title = "Content reading is not available in this view";
+    db.collection("requests").onSnapshot(snap => {
+      const fresh = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const newOnes = fresh.filter(r => !seen.has(r.id));
+      requests = fresh;
+      if (requestsReady && newOnes.length) announce(newOnes[0]);
+      else if (!requestsReady && newOnes.length) notice(`${newOnes.length} help request(s) waiting for you.`, { alert: true, action: { label: "View requests", run: () => showView("owner") } });
+      requestsReady = true;
+      renderRequests();
+    }, () => {});
+  }
+}
+
+start().catch(() => notice("This page could not start. Please refresh."));
+</script>
+</body>
+</html>
